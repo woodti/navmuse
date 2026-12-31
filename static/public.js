@@ -20,6 +20,19 @@ for (const b of chips)
     chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.tag === tag)));
     filter();
   });
+// The layout is this visitor's own preference; storage may be unavailable.
+const list = document.querySelector("#list"), views = [...document.querySelectorAll("[data-view]")];
+function layout(v) {
+  if (!views.some((b) => b.dataset.view === v)) return;
+  list.dataset.layout = v;
+  views.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+}
+try { layout(localStorage.getItem("layout")); } catch {}
+for (const b of views)
+  b.addEventListener("click", () => {
+    layout(b.dataset.view);
+    try { localStorage.setItem("layout", b.dataset.view); } catch {}
+  });
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && !e.target.closest("input,textarea")) { e.preventDefault(); q.focus(); }
 });

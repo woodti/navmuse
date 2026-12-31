@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 )
@@ -15,6 +16,7 @@ type Item struct {
 	Title string   `json:"title"`
 	Desc  string   `json:"desc"`
 	Tags  []string `json:"tags"`
+	Pick  bool     `json:"pick,omitempty"` // editor's pick, shown large
 }
 
 type Group struct {
@@ -52,6 +54,24 @@ var (
 	xNotUser = map[string]bool{"home": true, "i": true, "search": true, "explore": true, "settings": true, "intent": true, "share": true, "hashtag": true, "messages": true, "notifications": true, "login": true, "tos": true, "privacy": true}
 	themes   = map[string]bool{"clean": true, "night": true, "paper": true}
 )
+
+// Date is when the directory last changed, in China time.
+func (s *Site) Date() string {
+	return time.Unix(s.UpdatedAt, 0).In(time.FixedZone("CST", 8*3600)).Format("2006年1月2日")
+}
+
+// Faces picks up to n items whose icons are ready, for the cover.
+func (s *Site) Faces(ready map[string]bool, n int) []Item {
+	out := []Item{}
+	for _, g := range s.Groups {
+		for _, it := range g.Items {
+			if len(out) < n && ready[it.IconID()] {
+				out = append(out, it)
+			}
+		}
+	}
+	return out
+}
 
 func (s *Site) Count() (n int) {
 	for _, g := range s.Groups {
@@ -99,7 +119,7 @@ func (s *Site) clean() error {
 			if t := clip(old.Title, 80); t != "" {
 				it.Title = t
 			}
-			it.Desc = clip(old.Desc, 200)
+			it.Desc, it.Pick = clip(old.Desc, 200), old.Pick
 			for _, t := range old.Tags {
 				if t = clip(strings.TrimLeft(t, "#"), 16); t != "" && len(it.Tags) < 6 {
 					it.Tags = append(it.Tags, t)

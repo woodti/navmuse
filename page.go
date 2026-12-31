@@ -17,6 +17,9 @@ var assets embed.FS
 
 var tmpl = template.Must(template.New("").ParseFS(assets, "templates/*.html"))
 
+// coverFaces fills the cover's 6 by 4 grid.
+const coverFaces = 24
+
 const projectName = "缪斯导航"
 
 type view struct {
@@ -25,6 +28,8 @@ type view struct {
 	Theme            string
 	Site             *Site
 	Icons            map[string]bool
+	Faces            []Item
+	Cover            *Site // the home page's lead story
 	Tags             []string
 	Sites            []*Site
 	Total            int
@@ -82,7 +87,17 @@ func (s *Server) home(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, "服务器出错了", 500)
 		return
 	}
-	s.render(w, 200, "home.html", view{Title: projectName + " · 做一个值得收藏的导航", Desc: "把你筛选过的链接、X 账号、Telegram 频道，做成一个好看、好分享的导航页。", URL: s.cfg.BaseURL + "/", Index: true, Sites: l})
+	var cover *Site
+	var faces []Item
+	if len(l) > 0 {
+		cover, l = l[0], l[1:]
+		icons, err := s.st.ReadyIcons(cover)
+		if err != nil {
+			log.Print(err)
+		}
+		faces = cover.Faces(icons, coverFaces)
+	}
+	s.render(w, 200, "home.html", view{Cover: cover, Faces: faces, Title: projectName + " · 做一个值得收藏的导航", Desc: "把你筛选过的链接、X 账号、Telegram 频道，做成一个好看、好分享的导航页。", URL: s.cfg.BaseURL + "/", Index: true, Sites: l})
 }
 
 func (s *Server) sitePage(w http.ResponseWriter, r *http.Request) {
@@ -115,7 +130,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request) {
 		desc = fmt.Sprintf("%s：收录 %d 条", v.Title, v.Count())
 	}
 	s.render(w, 200, "site.html", view{Title: v.Title, Desc: desc, URL: s.cfg.BaseURL + "/s/" + v.Slug, Index: v.Review == "approved",
-		Theme: v.Theme, Site: v, Icons: icons, Tags: tags, Total: v.Count()})
+		Theme: v.Theme, Site: v, Icons: icons, Faces: v.Faces(icons, coverFaces), Tags: tags, Total: v.Count()})
 }
 
 // export returns the portable form another NavMuse can import.

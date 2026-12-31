@@ -99,7 +99,7 @@ try {
 
   // Phones.
   const m = await open({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
-  await m.goto(base + "/"); await noOverflow(m, "home"); assert.equal(await m.locator(".sites li").count(), 2);
+  await m.goto(base + "/"); await noOverflow(m, "home"); assert.equal(await m.locator(".cover").count() + await m.locator(".index li").count(), 2);
   await m.goto(base + "/s/x-ai"); await noOverflow(m, "site"); await m.screenshot({ path: out + "/6-phone.png" });
   await w.setViewportSize({ width: 390, height: 844 }); await noOverflow(w, "editor"); await w.screenshot({ path: out + "/7-phone-editor.png" });
   assert.deepEqual(errors, []);

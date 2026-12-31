@@ -1,18 +1,26 @@
 {{template "head" .}}
 <body class="home">
-<header class="top"><a class="brand" href="/"><img src="/static/logo.svg" alt="" width="26" height="26">缪斯导航</a><a class="btn" href="/app/">我的导航</a></header>
+{{template "bar" .}}
 <main>
-<section class="intro">
-<h1>好东西太散，<br>做个导航收好它。</h1>
-<p>网站、X 账号、Telegram 频道，粘贴链接就能排成一个好看的页面，发给任何人。</p>
-<a class="btn primary" href="/app/#/new">做一个导航</a>
+<section class="masthead"><h1>缪斯导航</h1><p>有人替你逛完了，挑出值得看的，编成一本导航。你也可以编一本。</p></section>
+{{with .Cover}}<section class="cover">
+<div class="say"><h2><a href="/s/{{.Slug}}">{{.Title}}</a></h2><p>{{.Desc}}</p>
+<p class="by">{{.Owner}} 编，收录 {{.Count}} 条，{{.Date}}更新</p>
+<div class="acts"><a class="btn solid" href="/s/{{.Slug}}">翻开看看</a><a class="btn" href="/app/#/clone/{{.Slug}}">复制成我的</a></div></div>
+{{template "faces" $.Faces}}
+</section>{{end}}
+<section class="band" id="all">
+{{if .Sites}}<h2>更多导航</h2><ul class="index">{{range .Sites}}
+<li><a href="/s/{{.Slug}}"><strong>{{.Title}}</strong><span>{{.Desc}}</span><small>{{.Owner}} 编，{{.Count}} 条</small></a></li>{{end}}</ul>{{end}}
+<h2>这几本还没人编</h2>
+<ul class="wanted">
+<li><a href="/app/#/new"><strong>Telegram 频道</strong><span>哪些频道更新稳定、不灌水</span></a></li>
+<li><a href="/app/#/new"><strong>中文播客</strong><span>通勤路上真的会听完的节目</span></a></li>
+<li><a href="/app/#/new"><strong>设计灵感</strong><span>打开就想动手做点什么的网站</span></a></li>
+<li><a href="/app/#/new"><strong>独立开发工具</strong><span>一个人做产品，每天都用得上的</span></a></li>
+</ul>
 </section>
-<section>
-<h2>大家做的导航</h2>
-{{if .Sites}}<ul class="sites">{{range .Sites}}
-<li><a href="/s/{{.Slug}}"><strong>{{.Title}}</strong><p>{{.Desc}}</p><span>{{.Count}} 条 · {{.Owner}}{{if .Clones}} · 被复制 {{.Clones}} 次{{end}}</span></a></li>{{end}}
-</ul>{{else}}<p class="empty">还没有公开展示的导航。</p>{{end}}
-</section>
+<section class="how"><h2>编一本只要三步</h2><ol><li><strong>粘贴链接</strong>网址、X 账号、Telegram 频道，一次贴几十条也行。</li><li><strong>排好顺序</strong>分组、写推荐理由，把最想推荐的放大。</li><li><strong>发出去</strong>一个网址就能分享，别人还能接着推荐。</li></ol><a class="btn solid" href="/app/#/new">编一本自己的</a></section>
 </main>
-<footer class="foot">缪斯导航 NavMuse{{if .Source}}<span><a href="{{.Source}}">源码</a></span>{{end}}</footer>
+<footer class="foot"><span>缪斯导航 NavMuse</span>{{if .Source}}<span>开源，可以部署到自己的服务器<a href="{{.Source}}">源码</a></span>{{end}}</footer>
 </body></html>

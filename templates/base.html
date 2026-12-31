@@ -1,5 +1,5 @@
 {{define "head"}}<!doctype html>
-<html lang="zh-CN" data-theme="{{.Theme}}">
+<html lang="zh-CN" data-skin="{{.Theme}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,5 +11,8 @@
 <meta property="og:title" content="{{.Title}}"><meta property="og:description" content="{{.Desc}}">
 <meta name="twitter:card" content="summary">{{end}}
 <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+<link rel="stylesheet" href="/static/font.css?v={{.Version}}">
 <link rel="stylesheet" href="/static/public.css?v={{.Version}}">
 </head>{{end}}
+{{define "faces"}}{{if .}}<div class="faces" aria-hidden="true">{{range .}}<img src="/icon/{{.IconID}}" alt="" width="120" height="120">{{end}}</div>{{end}}{{end}}
+{{define "bar"}}<header class="top"><a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28">缪斯导航</a><nav><a href="/#all">全部导航</a><a href="/app/">我的</a><a class="btn solid" href="/app/#/new">做一本</a></nav></header>{{end}}

@@ -1,6 +1,6 @@
 {"slug":"x-ai","title":"X 上的 AI 信息源","desc":"人工挑选的 X 账号：官方、研究者、开发者和中文博主。按标签筛选，挑几个关注就能跟上 AI 动态。","theme":"clean","open_submit":true,"groups":[
 {"name":"中文资讯与解读","items":[
-{"url":"@dotey","title":"宝玉","desc":"长期翻译和解读海外一线 AI 文章、访谈与官方文档，也讲提示词工程","tags":["中文","资讯","提示词"]},
+{"url":"@dotey","title":"宝玉","desc":"长期翻译和解读海外一线 AI 文章、访谈与官方文档，也讲提示词工程","tags":["中文","资讯","提示词"],"pick":true},
 {"url":"@op7418","title":"歸藏","desc":"AIGC 周刊作者，关注模型、工具和图像视频生成","tags":["中文","资讯","图像视频"]},
 {"url":"@xiaohu","title":"小互","desc":"更新勤快，第一时间介绍新发布的 AI 工具和产品","tags":["中文","资讯"]},
 {"url":"@Gorden_Sun","title":"Gorden Sun","desc":"每天整理 AI 新闻，覆盖新模型和开源项目","tags":["中文","资讯"]},
@@ -10,7 +10,7 @@
 {"url":"@FinanceYF5","title":"AI Will","desc":"AI 行业动态，以及它对商业和金融的影响","tags":["中文","资讯"]},
 {"url":"@ruanyf","title":"阮一峰","desc":"科技爱好者周刊作者，关注技术与工具","tags":["中文","资讯","编程"]}]},
 {"name":"中文实践派","items":[
-{"url":"@vista8","title":"向阳乔木","desc":"从产品经理视角聊 AI 产品、工作流和趋势","tags":["中文","产品","提示词"]},
+{"url":"@vista8","title":"向阳乔木","desc":"从产品经理视角聊 AI 产品、工作流和趋势","tags":["中文","产品","提示词"],"pick":true},
 {"url":"@oran_ge","title":"Orange AI","desc":"AI 产品创业者，分享产品思考和自动化工作流","tags":["中文","产品"]},
 {"url":"@AlchainHust","title":"花叔","desc":"用 AI 做产品和开源项目，分享智能体实践","tags":["中文","产品","编程"]},
 {"url":"@lijigang","title":"李继刚","desc":"以结构化提示词和认知卡片著称的提示词作者","tags":["中文","提示词"]},
@@ -23,12 +23,12 @@
 {"url":"@HiTw93","title":"Tw93","desc":"开发者兼设计爱好者，做开源工具","tags":["中文","编程"]},
 {"url":"@wshuyi","title":"王树义","desc":"把大模型用在科研、教学和知识工作中","tags":["中文","产品"]}]},
 {"name":"中文技术深挖","items":[
-{"url":"@dongxi_nlp","title":"马东锡","desc":"讲大模型内部原理和 NLP 技术","tags":["中文","研究","论文"]},
+{"url":"@dongxi_nlp","title":"马东锡","desc":"讲大模型内部原理和 NLP 技术","tags":["中文","研究","论文"],"pick":true},
 {"url":"@Jianlin_S","title":"苏剑林","desc":"模型架构和优化方法的长文推导","tags":["中文","研究"]},
 {"url":"@karminski3","title":"karminski-牙医","desc":"AI 硬件与本地大模型实测","tags":["中文","研究"]},
 {"url":"@yan5xu","title":"yan5xu","desc":"智能体研发、系统复盘和可靠性工程","tags":["中文","编程"]}]},
 {"name":"官方账号","items":[
-{"url":"@OpenAI","title":"OpenAI","desc":"产品与研究发布","tags":["英文","官方"]},
+{"url":"@OpenAI","title":"OpenAI","desc":"产品与研究发布","tags":["英文","官方"],"pick":true},
 {"url":"@OpenAIDevs","title":"OpenAI Developers","desc":"Codex 和 OpenAI 平台的开发者更新","tags":["英文","官方","编程"]},
 {"url":"@AnthropicAI","title":"Anthropic","desc":"公司动态与安全研究发布","tags":["英文","官方"]},
 {"url":"@claudeai","title":"Claude","desc":"Claude 产品更新","tags":["英文","官方"]},
@@ -40,7 +40,7 @@
 {"url":"@huggingface","title":"Hugging Face","desc":"开源模型社区动态","tags":["英文","官方"]},
 {"url":"@cursor_ai","title":"Cursor","desc":"AI 编程工具 Cursor 的更新","tags":["英文","官方","编程"]}]},
 {"name":"研究者与掌舵人","items":[
-{"url":"@karpathy","title":"Andrej Karpathy","desc":"把大模型训练讲得最清楚的人之一，AI 教育","tags":["英文","研究"]},
+{"url":"@karpathy","title":"Andrej Karpathy","desc":"把大模型训练讲得最清楚的人之一，AI 教育","tags":["英文","研究"],"pick":true},
 {"url":"@sama","title":"Sam Altman","desc":"OpenAI CEO，产品方向的第一手信号","tags":["英文","产品"]},
 {"url":"@gdb","title":"Greg Brockman","desc":"OpenAI 联合创始人兼总裁","tags":["英文","产品"]},
 {"url":"@demishassabis","title":"Demis Hassabis","desc":"Google DeepMind 联合创始人，诺贝尔奖得主","tags":["英文","研究"]},
@@ -61,11 +61,11 @@
 {"url":"@omarsar0","title":"elvis","desc":"论文解读和提示词工程指南","tags":["英文","论文","提示词"]},
 {"url":"@dair_ai","title":"DAIR.AI","desc":"每周重点论文与 AI 学习资料","tags":["英文","论文"]},
 {"url":"@rowancheung","title":"Rowan Cheung","desc":"The Rundown AI 创办人，每日 AI 新闻","tags":["英文","资讯"]},
-{"url":"@emollick","title":"Ethan Mollick","desc":"沃顿商学院教授，研究 AI 对工作和教育的影响","tags":["英文","研究"]},
+{"url":"@emollick","title":"Ethan Mollick","desc":"沃顿商学院教授，研究 AI 对工作和教育的影响","tags":["英文","研究"],"pick":true},
 {"url":"@GaryMarcus","title":"Gary Marcus","desc":"知名 AI 批评者，提供另一面的声音","tags":["英文","资讯"]},
 {"url":"@lexfridman","title":"Lex Fridman","desc":"与 AI 领域重要人物的长访谈播客","tags":["英文","资讯"]}]},
 {"name":"英文开发者","items":[
-{"url":"@simonw","title":"Simon Willison","desc":"Django 联合创作者，持续实测大模型工具","tags":["英文","编程"]},
+{"url":"@simonw","title":"Simon Willison","desc":"Django 联合创作者，持续实测大模型工具","tags":["英文","编程"],"pick":true},
 {"url":"@swyx","title":"swyx","desc":"Latent Space 主理人，AI 工程师社区推动者","tags":["英文","编程","资讯"]},
 {"url":"@jeremyphoward","title":"Jeremy Howard","desc":"fast.ai 联合创始人，实用派深度学习","tags":["英文","研究","编程"]},
 {"url":"@bcherny","title":"Boris Cherny","desc":"Claude Code 创建者，分享使用技巧","tags":["英文","编程"]},

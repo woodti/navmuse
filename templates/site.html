@@ -2,41 +2,40 @@
 <body class="site" data-slug="{{.Site.Slug}}">
 {{$icons := .Icons}}
 <a class="skip" href="#list">跳到列表</a>
-<div class="shell">
-<aside>
-<h1>{{.Site.Title}}</h1>
-{{if .Site.Desc}}<p class="desc">{{.Site.Desc}}</p>{{end}}
-<nav aria-label="分组">{{range $i, $g := .Site.Groups}}<a href="#g{{$i}}"><span>{{$g.Name}}</span><b>{{len $g.Items}}</b></a>{{end}}</nav>
-<div class="acts">
-<a class="btn primary" href="/app/#/clone/{{.Site.Slug}}">复制成我的</a>
-{{if .Site.OpenSubmit}}<button class="btn" data-open="submit">推荐一个</button>{{end}}
-</div>
-</aside>
-<main id="list">
+{{template "bar" .}}
+<section class="cover">
+<div class="say"><h1>{{.Site.Title}}</h1>{{if .Site.Desc}}<p>{{.Site.Desc}}</p>{{end}}
+<p class="by">{{.Site.Owner}} 编，收录 {{.Total}} 条，{{.Site.Date}}更新</p>
+<div class="acts"><a class="btn solid" href="/app/#/clone/{{.Site.Slug}}">复制成我的</a>{{if .Site.OpenSubmit}}<button class="btn" data-open="submit">推荐一个</button>{{end}}</div></div>
+{{template "faces" .Faces}}
+</section>
+<nav class="toc" aria-label="目录">{{range $i, $g := .Site.Groups}}<a href="#g{{$i}}">{{$g.Name}}<b>{{len $g.Items}}</b></a>{{end}}</nav>
+<main id="list" data-layout="read">
 <div class="bar">
-<input id="q" type="search" placeholder="搜索 {{.Total}} 条" aria-label="搜索" autocomplete="off">
+<input id="q" type="search" placeholder="搜名字、账号或介绍" aria-label="搜索" autocomplete="off">
+<div class="views" role="group" aria-label="版式"><button type="button" data-view="read" aria-pressed="true">图文</button><button type="button" data-view="dense" aria-pressed="false">名录</button><button type="button" data-view="wall" aria-pressed="false">头像墙</button></div>
 {{if .Tags}}<div class="tags" role="group" aria-label="按标签筛选">{{range .Tags}}<button type="button" aria-pressed="false" data-tag="{{.}}">{{.}}</button>{{end}}</div>{{end}}
 </div>
 {{range $i, $g := .Site.Groups}}
 <section id="g{{$i}}" class="group"><h2>{{$g.Name}}</h2>
 <ul class="cards">{{range $g.Items}}
-<li data-tags="{{range .Tags}}|{{.}}{{end}}|"><a href="{{.URL}}" target="_blank" rel="noopener nofollow ugc">
-<span class="ico {{.Kind}}">{{if index $icons .IconID}}<img src="/icon/{{.IconID}}" alt="" width="40" height="40" loading="lazy">{{else}}{{.Initial}}{{end}}</span>
-<span class="txt"><strong>{{.Title}}</strong><small>{{.Handle}}</small>{{if .Desc}}<span class="d">{{.Desc}}</span>{{end}}</span>
+<li{{if .Pick}} class="pick"{{end}} data-tags="{{range .Tags}}|{{.}}{{end}}|"><a href="{{.URL}}" target="_blank" rel="noopener nofollow ugc">
+<span class="ico {{.Kind}}">{{if index $icons .IconID}}<img src="/icon/{{.IconID}}" alt="" width="96" height="96" loading="lazy">{{else}}{{.Initial}}{{end}}</span>
+<span class="txt"><strong>{{.Title}}</strong><small>{{.Handle}}{{if .Pick}}<em>编辑推荐</em>{{end}}</small>{{if .Desc}}<span class="d">{{.Desc}}</span>{{end}}</span>
 </a></li>{{end}}
 </ul></section>{{end}}
 <p id="none" class="empty" hidden>没有匹配的内容，换个词试试。</p>
 </main>
-</div>
-<footer class="foot"><a href="/app/#/new">用缪斯导航做一个同款</a><span><a href="/s/{{.Site.Slug}}/export.json">导出数据</a>{{if .Source}}<a href="{{.Source}}">源码</a>{{end}}<button type="button" data-open="report">举报</button></span></footer>
+<section class="how"><h2>你也有一份私藏清单？</h2><p>把它编成这样的一本，发一个网址就能分享。</p><a class="btn solid" href="/app/#/new">用缪斯导航做一个同款</a></section>
+<footer class="foot"><span>缪斯导航 NavMuse</span><span><a href="/s/{{.Site.Slug}}/export.json">导出数据</a>{{if .Source}}<a href="{{.Source}}">源码</a>{{end}}<button type="button" data-open="report">举报</button></span></footer>
 {{if .Site.OpenSubmit}}<dialog id="submit"><form><h2>推荐一个</h2>
 <label>链接<input name="url" required maxlength="1000" placeholder="@账号、t.me/频道 或网址"></label>
 <label>名称<input name="title" maxlength="80"></label>
 <label>为什么推荐<textarea name="desc" rows="3" maxlength="200"></textarea></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<p class="msg" role="status"></p><div class="row"><button type="button" class="btn" data-close>取消</button><button class="btn primary">提交推荐</button></div></form></dialog>{{end}}
+<p class="msg" role="status"></p><div class="row"><button type="button" class="btn" data-close>取消</button><button class="btn solid primary">提交推荐</button></div></form></dialog>{{end}}
 <dialog id="report"><form><h2>举报这个导航</h2>
 <label>原因<textarea name="reason" rows="3" required maxlength="300" placeholder="比如：含有诈骗链接"></textarea></label>
-<p class="msg" role="status"></p><div class="row"><button type="button" class="btn" data-close>取消</button><button class="btn primary">提交举报</button></div></form></dialog>
+<p class="msg" role="status"></p><div class="row"><button type="button" class="btn" data-close>取消</button><button class="btn solid primary">提交举报</button></div></form></dialog>
 <script src="/static/public.js?v={{.Version}}" defer></script>
 </body></html>
