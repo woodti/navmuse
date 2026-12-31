@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up NavMuse every day
+[Timer]
+OnCalendar=*-*-* 04:10:00 Asia/Shanghai
+Persistent=true
+[Install]
+WantedBy=timers.target

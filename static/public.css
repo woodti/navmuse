@@ -60,7 +60,7 @@ input:focus,textarea:focus{border-color:var(--ink)}::placeholder{color:var(--sub
 [data-layout=dense] .cards a{padding:9px 0;gap:12px;align-items:center;border-top:1px solid var(--line)}[data-layout=dense] .ico{width:36px;height:36px;font-size:16px}[data-layout=dense] .d,[data-layout=dense] em{display:none}
 [data-layout=dense] .txt strong{font:600 16px/1.35 inherit;font-family:inherit;font-size:16px}
 [data-layout=wall] .cards{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:20px 14px}[data-layout=wall] .pick{grid-column:auto}
-[data-layout=wall] .cards a{display:block;padding:0;border:0}[data-layout=wall] .ico{width:100%;height:auto;aspect-ratio:1;font-size:40px}[data-layout=wall] .d,[data-layout=wall] small{display:none}
+[data-layout=wall] .cards a{display:block;padding:0;border:0;height:auto}[data-layout=wall] .ico{width:100%;height:auto;aspect-ratio:1;font-size:40px}[data-layout=wall] .d,[data-layout=wall] small{display:none}
 [data-layout=wall] .txt strong{font:inherit;font-weight:600;font-size:14px;margin-top:6px}
 .foot{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:24px var(--pad);font-size:15px;color:var(--sub)}
 .foot span{display:flex;flex-wrap:wrap;gap:8px 20px}.foot a,.foot button{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -78,3 +78,17 @@ dialog form{display:grid;gap:14px}dialog h2{font-size:28px}dialog label{display:
 .cards,[data-layout=dense] .cards{grid-template-columns:minmax(0,1fr)}[data-layout=wall] .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
 .pick .ico{width:88px;height:88px}.pick .d{font-size:16px}.wanted,.how ol{grid-template-columns:minmax(0,1fr)}html{scroll-padding-top:190px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.by a{text-decoration:underline;text-underline-offset:4px}
+.who{background:var(--field);padding:clamp(36px,6vw,88px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:end}.who h1{font-size:clamp(48px,9vw,128px);overflow-wrap:anywhere}.who p{font-size:18px;color:var(--fsub)}
+.user .index a{grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto}
+.filters{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px}.filters .tags{flex:1}
+#hot{flex:none;min-height:36px;border:0;background:none;color:var(--sub);font:inherit;padding:0 10px;cursor:pointer}#hot:hover{color:var(--ink)}#hot[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cards li{position:relative}.cards a{padding-right:58px}
+.like{position:absolute;right:0;top:12px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
+.like svg{fill:none;stroke:currentColor;stroke-width:1.800}.like b{font-weight:600;font-variant-numeric:tabular-nums}.like:hover{color:var(--ink)}
+.like[aria-pressed=true]{color:var(--key)}.like[aria-pressed=true] svg{fill:currentColor}
+.pick .like{top:auto;bottom:24px}[data-layout=dense] .like{top:4px}[data-layout=wall] .like{display:none}
+@media(max-width:640px){.who{grid-template-columns:minmax(0,1fr)}.filters{gap:4px}.pick .like{bottom:auto;top:0}}
+.f12{grid-template-columns:repeat(4,1fr)}.f6{grid-template-columns:repeat(3,1fr)}
+.cover:not(:has(.faces)){grid-template-columns:minmax(0,1fr);min-height:0}.cover:not(:has(.faces)) .say{padding-block:clamp(40px,7vw,96px)}
+@media(max-width:640px){.f12,.f6{grid-template-columns:repeat(6,1fr)}}

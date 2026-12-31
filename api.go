@@ -29,10 +29,11 @@ type Server struct {
 	cfg    Config
 	client *http.Client
 	limit  limiter
+	covers coverCache
 }
 
 func NewServer(st *Store, cfg Config) *Server {
-	return &Server{st: st, cfg: cfg, client: newFetchClient(), limit: limiter{hits: map[string][]time.Time{}}}
+	return &Server{st: st, cfg: cfg, client: newFetchClient(), limit: limiter{hits: map[string][]time.Time{}}, covers: coverCache{pics: map[string]coverPic{}}}
 }
 
 type httpError struct {
@@ -167,7 +168,11 @@ func (s *Server) Handler() http.Handler {
 	}
 
 	open("GET /api/me", func(_ http.ResponseWriter, r *http.Request) (any, error) {
-		return map[string]any{"user": s.user(r), "signup": s.cfg.Signup}, nil
+		u, todo := s.user(r), 0
+		if u != nil && u.Admin {
+			_ = s.st.db.QueryRow(`SELECT count(*) FROM sites WHERE review='pending' OR id IN (SELECT site_id FROM reports)`).Scan(&todo)
+		}
+		return map[string]any{"user": u, "signup": s.cfg.Signup, "todo": todo}, nil
 	})
 	open("POST /api/login", s.login)
 	open("POST /api/signup", s.signup)
@@ -180,6 +185,12 @@ func (s *Server) Handler() http.Handler {
 	})
 	open("POST /api/public/{slug}/submit", s.submit)
 	open("POST /api/public/{slug}/report", s.report)
+	open("POST /api/public/{slug}/like", s.like)
+	open("POST /api/public/{slug}/click", s.click)
+
+	authed("PUT /api/me", s.saveProfile)
+	authed("PUT /api/me/password", s.savePassword)
+	authed("GET /api/sites/{id}/stats", s.siteStats)
 
 	authed("GET /api/sites", func(u *User, _ *http.Request) (any, error) {
 		return s.st.sites(`s.owner_id=? ORDER BY s.updated_at DESC, s.id DESC`, u.ID)
@@ -219,7 +230,11 @@ func (s *Server) Handler() http.Handler {
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+		frame := "'none'"
+		if strings.HasPrefix(r.URL.Path, "/preview/") {
+			frame = "'self'" // the editor shows it beside the form
+		}
+		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors "+frame+"; form-action 'self'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		next.ServeHTTP(w, r)

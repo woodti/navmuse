@@ -1,13 +1,15 @@
-export type Item = { kind: "web" | "x" | "telegram"; url: string; title: string; desc: string; tags: string[] };
+export type Item = { kind: "web" | "x" | "telegram"; url: string; title: string; desc: string; tags: string[]; pick?: boolean };
 export type Group = { name: string; items: Item[] };
 export type Site = {
   id: number; owner: string; slug: string; title: string; desc: string; theme: string; groups: Group[]; published: boolean; open_submit: boolean;
   review: "" | "pending" | "approved" | "rejected"; banned: boolean; rev: number; views: number; clones: number;
 };
-export type User = { id: number; name: string; admin: boolean };
-export type Me = { user: User | null; signup: boolean };
+export type User = { id: number; name: string; admin: boolean; bio: string; link: string };
+export type Me = { user: User | null; signup: boolean; todo?: number };
 export type Submission = { id: number; url: string; title: string; desc: string };
 export type Queued = Site & { reports: { reason: string; at: number }[] };
+
+export type Stats = { days: { day: string; views: number; clicks: number }[]; items: { title: string; url: string; clicks: number; likes: number }[] };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }

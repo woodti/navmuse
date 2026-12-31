@@ -79,6 +79,7 @@ func (c client) do(method, path string, body any, want int) map[string]any {
 	c.t.Helper()
 	b, _ := json.Marshal(body)
 	req, _ := http.NewRequest(method, c.base+path, bytes.NewReader(b))
+	req.Header.Set("User-Agent", "Mozilla/5.0")
 	res, err := c.http.Do(req)
 	if err != nil {
 		c.t.Fatal(err)
@@ -98,7 +99,9 @@ func (c client) do(method, path string, body any, want int) map[string]any {
 
 func (c client) page(path string) (int, string) {
 	c.t.Helper()
-	res, err := c.http.Get(c.base + path)
+	req, _ := http.NewRequest("GET", c.base+path, nil)
+	req.Header.Set("User-Agent", "Mozilla/5.0")
+	res, err := c.http.Do(req)
 	if err != nil {
 		c.t.Fatal(err)
 	}
@@ -194,6 +197,60 @@ func TestFlow(t *testing.T) {
 		t.Fatal("accepted suggestion is missing")
 	}
 
+	// Likes and clicks: once per visitor, only for items on the page.
+	id := iconID("https://x.com/karpathy")
+	for range 2 {
+		if r := anon.do("POST", "/api/public/ai/like", map[string]any{"Item": id, "On": true}, 200); r["likes"] != 1.0 {
+			t.Fatalf("like %v", r)
+		}
+		anon.do("POST", "/api/public/ai/click", map[string]any{"Item": id}, 200)
+	}
+	anon.do("POST", "/api/public/ai/like", map[string]any{"Item": "nope", "On": true}, 404)
+	stats := ann.do("GET", path+"/stats", nil, 200)
+	last := stats["days"].([]any)[29].(map[string]any)
+	if last["clicks"] != 1.0 || last["views"] != 1.0 || stats["items"].([]any)[0].(map[string]any)["likes"] != 1.0 {
+		t.Fatalf("stats %v %v", last, stats["items"])
+	}
+	bob.do("GET", path+"/stats", nil, 404)
+
+	// Drafts preview for their owner only; the profile lists approved work only.
+	pv := fmt.Sprintf("/preview/%v", cp["id"])
+	if code, _ := bob.page(pv); code != 200 {
+		t.Fatal("owner cannot preview")
+	}
+	if code, _ := ann.page(pv); code != 404 {
+		t.Fatal("preview leaks")
+	}
+	bob.do("PUT", "/api/me", map[string]string{"bio": "hi", "link": "javascript:alert(1)"}, 400)
+	ann.do("PUT", "/api/me", map[string]string{"bio": "爱收集", "link": "@ann"}, 200)
+	if code, b := anon.page("/u/ann"); code != 200 || !strings.Contains(b, "爱收集") || !strings.Contains(b, "https://x.com/ann") {
+		t.Fatal("profile", code)
+	}
+	if code, _ := anon.page("/u/bob"); code != 404 {
+		t.Fatal("profile without approved work must be hidden")
+	}
+	bob.do("PUT", "/api/me/password", map[string]string{"old": "wrong-password", "new": "new-password-1"}, 400)
+	bob.do("PUT", "/api/me/password", map[string]string{"old": "bob-password", "new": "new-password-1"}, 200)
+	bob.do("GET", "/api/sites", nil, 200)
+	as("/api/login", "bob", "new-password-1")
+	if code, b := anon.page("/s/ai/cover.png"); code != 200 || !strings.HasPrefix(b, "\x89PNG") {
+		t.Fatal("cover", code)
+	}
+
+	// A backup is a working database.
+	bk := filepath.Join(t.TempDir(), "b.db")
+	if err := st.Backup(bk); err != nil {
+		t.Fatal(err)
+	}
+	st2, err := OpenStore(bk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st2.db.Close()
+	if v, err := st2.PublicSite("ai"); err != nil || v.Count() != 7 {
+		t.Fatal("restore", err)
+	}
+
 	// Report, then ban the user: every page of theirs disappears and the session ends.
 	anon.do("POST", "/api/public/ai/report", map[string]string{"reason": "诈骗"}, 200)
 	root.do("POST", fmt.Sprintf("/api/admin/sites/%v", site["id"]), map[string]string{"Action": "ban_user"}, 200)
@@ -207,6 +264,15 @@ func TestFlow(t *testing.T) {
 	req.Header.Set("Sec-Fetch-Site", "cross-site")
 	if res, _ := bob.http.Do(req); res.StatusCode != 403 {
 		t.Fatalf("cross-site write: %d", res.StatusCode)
+	}
+}
+
+func TestCover(t *testing.T) {
+	if l := wrap("X 上的 AI 信息源😀", 112, 480); strings.Join(l, "|") == "" || strings.Contains(strings.Join(l, ""), "😀") || len(l) < 2 {
+		t.Errorf("%q", l)
+	}
+	if _, err := drawCover("clean", strings.Repeat("很长的标题", 12), "x", [][]byte{[]byte("not an image")}); err != nil {
+		t.Error(err)
 	}
 }
 

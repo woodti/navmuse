@@ -40,10 +40,12 @@ func main() {
 		err = setAdmin(os.Args[2:])
 	case "import":
 		err = importFile(os.Args[2:])
+	case "backup":
+		err = backup(os.Args[2:])
 	case "version":
 		fmt.Println("navmuse", version)
 	default:
-		err = errors.New("用法：navmuse [serve | set-admin --username NAME | import --owner NAME FILE.json | version]")
+		err = errors.New("用法：navmuse [serve | set-admin --username NAME | import --owner NAME FILE.json | backup FILE | version]")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "错误：", err)
@@ -118,6 +120,18 @@ func importFile(args []string) error {
 	}
 	fmt.Printf("已导入 /s/%s，共 %d 条\n", in.Slug, in.Count())
 	return nil
+}
+
+// backup copies the database to a new file, safely while the server runs.
+func backup(args []string) error {
+	if len(args) != 1 {
+		return errors.New("用法：navmuse backup FILE")
+	}
+	st, err := openDB()
+	if err != nil {
+		return err
+	}
+	return st.Backup(args[0])
 }
 
 func serve() error {

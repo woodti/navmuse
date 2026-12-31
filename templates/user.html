@@ -1,0 +1,10 @@
+{{template "head" .}}
+<body class="user">
+{{template "bar" .}}
+<main>
+<section class="who"><h1>{{.User.Name}}</h1><div>{{if .User.Bio}}<p>{{.User.Bio}}</p>{{end}}<p class="by">编了 {{len .Sites}} 本导航，收录 {{.Total}} 条{{if .User.Link}}，<a href="{{.User.Link}}" target="_blank" rel="noopener nofollow ugc me">个人链接</a>{{end}}</p></div></section>
+<section class="band"><ul class="index">{{range .Sites}}
+<li><a href="/s/{{.Slug}}"><strong>{{.Title}}</strong><span>{{.Desc}}</span><small>{{.Count}} 条，{{.Date}}更新</small></a></li>{{end}}</ul></section>
+</main>
+<footer class="foot"><span>缪斯导航 NavMuse</span>{{if .Source}}<span><a href="{{.Source}}">源码</a></span>{{end}}</footer>
+</body></html>

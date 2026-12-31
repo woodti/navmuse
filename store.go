@@ -29,10 +29,35 @@ CREATE TABLE IF NOT EXISTS submissions(id INTEGER PRIMARY KEY AUTOINCREMENT, sit
 CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY AUTOINCREMENT, site_id INTEGER NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   reason TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS icons(id TEXT PRIMARY KEY, url TEXT NOT NULL, state INTEGER NOT NULL DEFAULT 0, mime TEXT NOT NULL DEFAULT '', data BLOB, tried_at INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS likes(site_id INTEGER NOT NULL REFERENCES sites(id) ON DELETE CASCADE, item TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY(site_id,item,voter)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS stats(site_id INTEGER NOT NULL REFERENCES sites(id) ON DELETE CASCADE, day TEXT NOT NULL, item TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(site_id,day,item)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS icons_state ON icons(state, tried_at);
 `
 
-type Store struct{ db *sql.DB }
+type Store struct {
+	db     *sql.DB
+	secret string
+}
+
+// Secret keys the anonymous visitor hashes.
+func (s *Store) Secret() string { return s.secret }
+
+// addColumn upgrades databases made by older versions.
+func addColumn(db *sql.DB, table, col, def string) error {
+	var n int
+	if err := db.QueryRow(`SELECT count(*) FROM pragma_table_info(?) WHERE name=?`, table, col).Scan(&n); err != nil || n > 0 {
+		return err
+	}
+	_, err := db.Exec(`ALTER TABLE ` + table + ` ADD COLUMN ` + col + ` ` + def)
+	return err
+}
+
+// Backup writes a consistent copy while the server keeps running.
+func (s *Store) Backup(path string) error {
+	_, err := s.db.Exec(`VACUUM INTO ?`, path)
+	return err
+}
 
 func OpenStore(path string) (*Store, error) {
 	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(10000)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)&_txlock=immediate")
@@ -43,7 +68,16 @@ func OpenStore(path string) (*Store, error) {
 	if _, err := db.Exec(schema); err != nil {
 		return nil, err
 	}
-	return &Store{db}, nil
+	for _, c := range []string{"bio", "link"} {
+		if err := addColumn(db, "users", c, `TEXT NOT NULL DEFAULT ''`); err != nil {
+			return nil, err
+		}
+	}
+	if _, err := db.Exec(`INSERT OR IGNORE INTO settings VALUES('secret',?)`, rand.Text()); err != nil {
+		return nil, err
+	}
+	s := &Store{db: db}
+	return s, db.QueryRow(`SELECT v FROM settings WHERE k='secret'`).Scan(&s.secret)
 }
 
 func sum(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToString(h[:]) }
@@ -59,6 +93,8 @@ type User struct {
 	Name   string `json:"name"`
 	Admin  bool   `json:"admin"`
 	Banned bool   `json:"-"`
+	Bio    string `json:"bio"`
+	Link   string `json:"link"`
 }
 
 var (
@@ -107,13 +143,13 @@ func (s *Store) SetAdmin(name, pass string) error {
 
 func (s *Store) UserByName(name string) (*User, error) {
 	var u User
-	return &u, s.db.QueryRow(`SELECT id,name,admin,banned FROM users WHERE name=?`, name).Scan(&u.ID, &u.Name, &u.Admin, &u.Banned)
+	return &u, s.db.QueryRow(`SELECT id,name,admin,banned,bio,link FROM users WHERE name=?`, name).Scan(&u.ID, &u.Name, &u.Admin, &u.Banned, &u.Bio, &u.Link)
 }
 
 func (s *Store) CheckLogin(name, pass string) *User {
 	var u User
 	var h string
-	if s.db.QueryRow(`SELECT id,name,admin,banned,pass FROM users WHERE name=?`, name).Scan(&u.ID, &u.Name, &u.Admin, &u.Banned, &h) != nil {
+	if s.db.QueryRow(`SELECT id,name,admin,banned,bio,link,pass FROM users WHERE name=?`, name).Scan(&u.ID, &u.Name, &u.Admin, &u.Banned, &u.Bio, &u.Link, &h) != nil {
 		// Spend the same time so the reply does not reveal which names exist.
 		_ = bcrypt.CompareHashAndPassword(dummyHash(), []byte(pass))
 		return nil
@@ -135,7 +171,7 @@ func (s *Store) CreateSession(uid int64) (string, error) {
 
 func (s *Store) SessionUser(tok string) *User {
 	var u User
-	if s.db.QueryRow(`SELECT u.id,u.name,u.admin FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.banned=0`, sum(tok), time.Now().Unix()).Scan(&u.ID, &u.Name, &u.Admin) != nil {
+	if s.db.QueryRow(`SELECT u.id,u.name,u.admin,u.bio,u.link FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.banned=0`, sum(tok), time.Now().Unix()).Scan(&u.ID, &u.Name, &u.Admin, &u.Bio, &u.Link) != nil {
 		return nil
 	}
 	return &u

@@ -5,7 +5,7 @@
 <section class="masthead"><h1>缪斯导航</h1><p>有人替你逛完了，挑出值得看的，编成一本导航。你也可以编一本。</p></section>
 {{with .Cover}}<section class="cover">
 <div class="say"><h2><a href="/s/{{.Slug}}">{{.Title}}</a></h2><p>{{.Desc}}</p>
-<p class="by">{{.Owner}} 编，收录 {{.Count}} 条，{{.Date}}更新</p>
+<p class="by"><a href="/u/{{.Owner}}">{{.Owner}}</a> 编，收录 {{.Count}} 条，{{.Date}}更新</p>
 <div class="acts"><a class="btn solid" href="/s/{{.Slug}}">翻开看看</a><a class="btn" href="/app/#/clone/{{.Slug}}">复制成我的</a></div></div>
 {{template "faces" $.Faces}}
 </section>{{end}}

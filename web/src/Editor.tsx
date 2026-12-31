@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDown, ArrowUp, ExternalLink, GripVertical, Pencil, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, GripVertical, Pencil, Star, Trash2 } from "lucide-react";
+import { StatsView } from "./Stats";
 import { ApiError, api, count, parseBookmarks, type Item, type Site, type Submission } from "./api";
 
-const themes = [["clean", "清爽"], ["night", "夜色"], ["paper", "纸张"]] as const;
+const themes = [["clean", "粉刊"], ["night", "夜刊"], ["paper", "黄页"]] as const;
 type EItem = Item & { k: string };
 type EGroup = { k: string; name: string; items: EItem[] };
 type Draft = Omit<Site, "groups"> & { groups: EGroup[] };
@@ -16,7 +17,7 @@ const msgOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function Editor({ id }: { id: number }) {
   const [d, setD] = useState<Draft>(), [err, setErr] = useState(""), [state, setState] = useState<"saved" | "dirty" | "saving" | "error">("saved");
-  const [subs, setSubs] = useState<Submission[]>([]), [slug, setSlug] = useState(""), [link, setLink] = useState("");
+  const [subs, setSubs] = useState<Submission[]>([]), [slug, setSlug] = useState(""), [link, setLink] = useState(""), [tab, setTab] = useState<"items" | "setup" | "stats" | "subs">("items");
   const cur = useRef<Draft>(undefined), version = useRef(0), saved = useRef(0), busy = useRef(false), stale = useRef(false);
 
   const load = useCallback(async () => {
@@ -97,34 +98,38 @@ export function Editor({ id }: { id: number }) {
     if (!confirm(`删除「${d.title}」？删除后找不回来。`)) return;
     try { await api("DELETE", "sites/" + id); saved.current = version.current; location.hash = "#/"; } catch (e) { setErr(msgOf(e)); }
   };
+  const tabs = [["items", "内容"], ["setup", "设置"], ["stats", "数据"], ["subs", subs.length ? `投稿 ${subs.length}` : "投稿"]] as const;
   return (
-    <main className="page editor">
+    <div className="split">
+    <main className="editor">
       <div className="head sticky">
-        <span className={"state " + state} role="status">{{ saved: "已保存", dirty: "正在保存…", saving: "正在保存…", error: "没保存上" }[state]}</span>
+        <div className="tabs" role="group" aria-label="编辑区">{tabs.map(([k, n]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
         <span className="row">
-          {d.published && !d.banned && <a className="btn" href={`/s/${link}`} target="_blank" rel="noreferrer"><ExternalLink size={16} />打开页面</a>}
-          <button className={"btn" + (d.published ? "" : " primary")} onClick={() => change((d) => ({ ...d, published: !d.published }))}>{d.published ? "取消发布" : "发布"}</button>
+          <span className={"state " + state} role="status">{{ saved: "已保存", dirty: "正在保存…", saving: "正在保存…", error: "没保存上" }[state]}</span>
+          {d.published && !d.banned ? <a className="btn" href={`/s/${link}`} target="_blank" rel="noreferrer"><ExternalLink size={16} />打开页面</a> : <a className="btn narrow" href={`/preview/${id}`} target="_blank" rel="noreferrer">预览</a>}
+          {!d.published && <button className="btn primary" onClick={() => change((d) => ({ ...d, published: true }))}>发布</button>}
         </span>
       </div>
       {d.banned && <p className="err">这个导航已被管理员封禁，别人看不到。</p>}
       {err && <p className="err" role="alert">{err}{stale.current ? <button className="link" onClick={() => { saved.current = version.current; location.reload(); }}>刷新</button> : state === "error" && <button className="link" onClick={() => save()}>重试</button>}</p>}
 
-      <section className="panel">
+      {tab === "setup" && <section className="fields">
         <label>名字<input value={d.title} maxLength={60} onChange={(e) => { const title = e.target.value; change((d) => ({ ...d, title })); }} /></label>
-        <label>一句话介绍<textarea rows={2} value={d.desc} maxLength={300} onChange={(e) => { const desc = e.target.value; change((d) => ({ ...d, desc })); }} /></label>
+        <label>一句话介绍<textarea rows={3} value={d.desc} maxLength={300} onChange={(e) => { const desc = e.target.value; change((d) => ({ ...d, desc })); }} /></label>
         <label>网址后缀<span className="prefix"><span>/s/</span><input value={slug} maxLength={40} autoCapitalize="none" onChange={(e) => setSlug(e.target.value)} onBlur={() => slug !== d.slug && change((d) => ({ ...d, slug }))} /></span></label>
-        <div className="field"><span>主题</span><div className="seg">{themes.map(([v, n]) => <button key={v} aria-pressed={d.theme === v} onClick={() => change((d) => ({ ...d, theme: v }))}>{n}</button>)}</div></div>
+        <div className="field"><span>主题</span><div className="skins">{themes.map(([v, n]) => <button key={v} className={v} aria-pressed={d.theme === v} onClick={() => change((d) => ({ ...d, theme: v }))}>{n}</button>)}</div></div>
         <label className="check"><input type="checkbox" checked={d.open_submit} onChange={(e) => { const open_submit = e.target.checked; change((d) => ({ ...d, open_submit })); }} />允许访客推荐内容（你同意后才会显示）</label>
         <div className="row">
           {d.review === "approved" ? <span className="sub">已在广场展示</span> : d.review === "pending" ? <span className="sub">等待管理员审核</span> : <button className="btn" disabled={!d.published} title={d.published ? "" : "先发布"} onClick={list}>{d.review === "rejected" ? "重新申请上广场" : "申请上广场"}</button>}
-          <label className="btn file">导入浏览器书签<input type="file" accept=".html,text/html" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          {d.published && <button className="btn" onClick={() => change((d) => ({ ...d, published: false }))}>取消发布</button>}
           <button className="btn danger" onClick={remove}>删除导航</button>
         </div>
-      </section>
+      </section>}
 
-      {subs.length > 0 && <section className="panel"><h2>访客推荐（{subs.length}）</h2>{subs.map((s) => <Sub key={s.id} s={s} groups={d.groups} decide={decide} />)}</section>}
+      {tab === "stats" && <StatsView id={id} />}
+      {tab === "subs" && <section className="fields">{subs.length ? subs.map((s) => <Sub key={s.id} s={s} groups={d.groups} decide={decide} />) : <p className="sub">{d.open_submit ? "还没有人投稿。访客在页面上点“推荐一个”，就会出现在这里。" : "没有开放投稿。到“设置”里勾选“允许访客推荐内容”。"}</p>}</section>}
 
-      {d.groups.map((g, gi) => (
+      {tab === "items" && <>{d.groups.map((g, gi) => (
         <section className="group" key={g.k} aria-label={g.name}>
           <div className="gh">
             <input className="gname" aria-label="分组名称" value={g.name} maxLength={40} onChange={(e) => { const name = e.target.value; setGroup(g.k, (g) => ({ ...g, name })); }} />
@@ -136,8 +141,23 @@ export function Editor({ id }: { id: number }) {
           <Adder onAdd={(items) => add(g.k, items)} />
         </section>
       ))}
-      <button className="btn wide" onClick={() => change((d) => ({ ...d, groups: [...d.groups, { k: key(), name: "新分组", items: [] }] }))}>添加分组</button>
+      <div className="row"><button className="btn" onClick={() => change((d) => ({ ...d, groups: [...d.groups, { k: key(), name: "新分组", items: [] }] }))}>添加分组</button>
+      <label className="btn file">导入浏览器书签<input type="file" accept=".html,text/html" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = ""; }} /></label></div></>}
     </main>
+    <Preview id={id} rev={d.rev} />
+    </div>
+  );
+}
+
+/** The real page, reloaded after every save; reloading keeps the scroll position. */
+function Preview({ id, rev }: { id: number; rev: number }) {
+  const ref = useRef<HTMLIFrameElement>(null), first = useRef(rev), [wide, setWide] = useState(false);
+  useEffect(() => { if (rev !== first.current) { first.current = rev; ref.current?.contentWindow?.location.reload(); } }, [rev]);
+  return (
+    <aside className={"preview" + (wide ? " wide" : "")}>
+      <div className="tabs" role="group" aria-label="预览尺寸"><button aria-pressed={!wide} onClick={() => setWide(false)}>手机</button><button aria-pressed={wide} onClick={() => setWide(true)}>电脑</button></div>
+      <div className="screen"><iframe ref={ref} src={`/preview/${id}`} title="实时预览" /></div>
+    </aside>
   );
 }
 
@@ -183,6 +203,7 @@ function Row({ it, gk, groups, set, remove, moveTo }: { it: EItem; gk: string; g
       <div className="line">
         <button className="icon grip" {...attributes} {...listeners} aria-label={`拖动排序 ${it.title}`}><GripVertical size={18} /></button>
         <div className="main" onClick={() => setOpen(!open)}><strong>{it.title}</strong><span className="sub">{it.desc || it.url.replace(/^https?:\/\//, "")}</span></div>
+        <button className={"icon star" + (it.pick ? " on" : "")} aria-pressed={!!it.pick} aria-label={`设为编辑推荐 ${it.title}`} title="编辑推荐：在页面上放大展示" onClick={() => set({ pick: !it.pick })}><Star size={18} /></button>
         <button className="icon" aria-label={`编辑 ${it.title}`} aria-expanded={open} onClick={() => setOpen(!open)}><Pencil size={17} /></button>
         <button className="icon" aria-label={`删除 ${it.title}`} onClick={remove}><Trash2 size={17} /></button>
       </div>

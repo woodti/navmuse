@@ -1,11 +1,11 @@
 {{template "head" .}}
-<body class="site" data-slug="{{.Site.Slug}}">
-{{$icons := .Icons}}
+<body class="site" data-slug="{{.Site.Slug}}"{{if .Preview}} data-preview{{end}}>
+{{$icons := .Icons}}{{$likes := .Likes}}{{$heat := .Heat}}
 <a class="skip" href="#list">跳到列表</a>
-{{template "bar" .}}
+{{if .Preview}}{{else}}{{template "bar" .}}{{end}}
 <section class="cover">
 <div class="say"><h1>{{.Site.Title}}</h1>{{if .Site.Desc}}<p>{{.Site.Desc}}</p>{{end}}
-<p class="by">{{.Site.Owner}} 编，收录 {{.Total}} 条，{{.Site.Date}}更新</p>
+<p class="by">{{if .Index}}<a href="/u/{{.Site.Owner}}">{{.Site.Owner}}</a>{{else}}{{.Site.Owner}}{{end}} 编，收录 {{.Total}} 条，{{.Site.Date}}更新</p>
 <div class="acts"><a class="btn solid" href="/app/#/clone/{{.Site.Slug}}">复制成我的</a>{{if .Site.OpenSubmit}}<button class="btn" data-open="submit">推荐一个</button>{{end}}</div></div>
 {{template "faces" .Faces}}
 </section>
@@ -14,15 +14,15 @@
 <div class="bar">
 <input id="q" type="search" placeholder="搜名字、账号或介绍" aria-label="搜索" autocomplete="off">
 <div class="views" role="group" aria-label="版式"><button type="button" data-view="read" aria-pressed="true">图文</button><button type="button" data-view="dense" aria-pressed="false">名录</button><button type="button" data-view="wall" aria-pressed="false">头像墙</button></div>
-{{if .Tags}}<div class="tags" role="group" aria-label="按标签筛选">{{range .Tags}}<button type="button" aria-pressed="false" data-tag="{{.}}">{{.}}</button>{{end}}</div>{{end}}
+<div class="filters">{{if .Tags}}<div class="tags" role="group" aria-label="按标签筛选">{{range .Tags}}<button type="button" aria-pressed="false" data-tag="{{.}}">{{.}}</button>{{end}}</div>{{end}}<button type="button" id="hot" aria-pressed="false">按热度排</button></div>
 </div>
 {{range $i, $g := .Site.Groups}}
 <section id="g{{$i}}" class="group"><h2>{{$g.Name}}</h2>
 <ul class="cards">{{range $g.Items}}
-<li{{if .Pick}} class="pick"{{end}} data-tags="{{range .Tags}}|{{.}}{{end}}|"><a href="{{.URL}}" target="_blank" rel="noopener nofollow ugc">
+<li{{if .Pick}} class="pick"{{end}} data-id="{{.IconID}}" data-heat="{{index $heat .IconID}}" data-tags="{{range .Tags}}|{{.}}{{end}}|"><a href="{{.URL}}" target="_blank" rel="noopener nofollow ugc">
 <span class="ico {{.Kind}}">{{if index $icons .IconID}}<img src="/icon/{{.IconID}}" alt="" width="96" height="96" loading="lazy">{{else}}{{.Initial}}{{end}}</span>
 <span class="txt"><strong>{{.Title}}</strong><small>{{.Handle}}{{if .Pick}}<em>编辑推荐</em>{{end}}</small>{{if .Desc}}<span class="d">{{.Desc}}</span>{{end}}</span>
-</a></li>{{end}}
+</a><button type="button" class="like" aria-pressed="false" aria-label="赞 {{.Title}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.500C5 15.200 2.500 11.800 2.500 8.300A4.800 4.800 0 0 1 12 6.300a4.800 4.800 0 0 1 9.500 2c0 3.500-2.500 6.900-9.500 12.200z"/></svg><b>{{with index $likes .IconID}}{{.}}{{end}}</b></button></li>{{end}}
 </ul></section>{{end}}
 <p id="none" class="empty" hidden>没有匹配的内容，换个词试试。</p>
 </main>

@@ -60,7 +60,7 @@ func (s *Site) Date() string {
 	return time.Unix(s.UpdatedAt, 0).In(time.FixedZone("CST", 8*3600)).Format("2006年1月2日")
 }
 
-// Faces picks up to n items whose icons are ready, for the cover.
+// Faces picks up to n items whose icons are ready.
 func (s *Site) Faces(ready map[string]bool, n int) []Item {
 	out := []Item{}
 	for _, g := range s.Groups {

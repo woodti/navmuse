@@ -55,3 +55,34 @@ for (const d of document.querySelectorAll("dialog")) {
     send.disabled = false;
   });
 }
+// Likes, clicks and heat order. The server counts each visitor once; this only remembers which hearts to fill.
+const slug = document.body.dataset.slug, preview = "preview" in document.body.dataset, key = "likes:" + slug;
+const post = (what, body) => fetch(`/api/public/${slug}/${what}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true });
+let liked = new Set();
+try { liked = new Set(JSON.parse(localStorage.getItem(key)) ?? []); } catch {}
+const hot = document.querySelector("#hot"), order = new Map();
+for (const li of document.querySelectorAll(".cards li")) {
+  order.set(li, order.size);
+  const id = li.dataset.id, b = li.querySelector(".like"), num = b.querySelector("b");
+  b.setAttribute("aria-pressed", String(liked.has(id)));
+  li.querySelector("a").addEventListener("click", () => { if (!preview) post("click", { Item: id }).catch(() => {}); });
+  b.addEventListener("click", async () => {
+    if (preview) return;
+    const on = !liked.has(id);
+    b.disabled = true;
+    try {
+      const r = await post("like", { Item: id, On: on });
+      if (!r.ok) throw 0;
+      num.textContent = (await r.json()).likes || "";
+      on ? liked.add(id) : liked.delete(id);
+      b.setAttribute("aria-pressed", String(on));
+      try { localStorage.setItem(key, JSON.stringify([...liked])); } catch {}
+    } catch {}
+    b.disabled = false;
+  });
+}
+hot.addEventListener("click", () => {
+  const on = hot.getAttribute("aria-pressed") !== "true";
+  hot.setAttribute("aria-pressed", String(on));
+  for (const ul of document.querySelectorAll(".cards")) ul.append(...[...ul.children].sort((a, b) => (on && b.dataset.heat - a.dataset.heat) || order.get(a) - order.get(b)));
+});

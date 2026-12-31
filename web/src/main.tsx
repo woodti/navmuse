@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ExternalLink, LogOut } from "lucide-react";
 import { api, count, type Me, type Queued, type Site } from "./api";
 import { Editor } from "./Editor";
+import { Profile } from "./Profile";
 import "./app.css";
 
 const parse = () => location.hash.replace(/^#\/?/, "").split("/");
@@ -24,14 +25,16 @@ function App() {
   if (route[0] === "edit") body = <Editor key={route[1]} id={Number(route[1])} />;
   else if (route[0] === "new" || route[0] === "clone") body = <NewSite key={route.join("/")} from={route[0] === "clone" ? route[1] : undefined} />;
   else if (route[0] === "admin" && me.user.admin) body = <Admin />;
+  else if (route[0] === "me") body = <Profile user={me.user} onSaved={(user) => setMe({ ...me, user })} />;
   else body = <Sites />;
   return (
     <>
       <header className="nav">
         <a className="brand" href="#/"><img src="/static/logo.svg" alt="" width={24} height={24} />我的导航</a>
         <span>
-          {me.user.admin && <a href="#/admin">审核</a>}
+          {me.user.admin && <a href="#/admin">审核{!!me.todo && <b className="dot">{me.todo}</b>}</a>}
           <a href="/">广场</a>
+          <a href="#/me">资料</a>
           <button className="icon" onClick={logout} title={`退出 ${me.user.name}`} aria-label="退出登录"><LogOut size={18} /></button>
         </span>
       </header>

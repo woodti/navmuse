@@ -16,7 +16,7 @@ try {
   for (let i = 0; !(await fetch(base + "/healthz").then((r) => r.ok, () => false)); i++) { assert(i < 100, "server did not start"); await new Promise((r) => setTimeout(r, 100)); }
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium", args: ["--no-sandbox"] });
   const open = async (opts) => {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, colorScheme: "light", ...opts });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, colorScheme: "light", userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36", ...opts });
     ctx.setDefaultTimeout(8000);
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(e.message));
@@ -40,6 +40,14 @@ try {
   await v.fill("#submit [name=url]", "@dotey"); await v.click("#submit .primary"); await v.locator("text=已经收录了").waitFor();
   await v.fill("#submit [name=url]", "@new_blogger"); await v.fill("#submit [name=title]", "新博主"); await v.click("#submit .primary"); await v.locator("text=已提交").waitFor();
   await v.click("#submit [data-close]");
+
+  // Like survives a reload; heat order brings the liked one to the top.
+  await v.fill("#q", ""); await v.click("[data-tag=提示词]");
+  const last = v.locator("#g0 .cards li").last(), name = await last.locator("strong").textContent();
+  await last.locator(".like").click(); await v.locator(`.like[aria-pressed=true] b:text-is("1")`).waitFor();
+  const [tabp] = await Promise.all([v.context().waitForEvent("page"), last.locator("a").click()]); await tabp.close();
+  await v.reload(); assert.equal(await v.locator(".like[aria-pressed=true]").count(), 1);
+  await v.click("#hot"); assert.equal(await v.locator("#g0 .cards li strong").first().textContent(), name);
 
   // Copy it: sign up on the way, land in the editor.
   await v.click("text=复制成我的");
@@ -71,7 +79,10 @@ try {
   await v.setInputFiles("input[accept*=html]", { name: "b.html", mimeType: "text/html", buffer: Buffer.from('<DL><p><DT><H3>工具箱</H3><DL><p><DT><A HREF="https://tool.example.com/">小工具</A><DT><A HREF="javascript:alert(1)">坏的</A></DL></DL>') });
   await v.locator("section.group input.gname").last().waitFor();
   assert.equal(await v.locator("input.gname").last().inputValue(), "工具箱");
-  await v.click("text=纸张"); await v.click("button:has-text('发布')"); await saved(v);
+  await v.click(`[aria-label="设为编辑推荐 ${a}"]`);
+  await v.click("button:has-text('设置')"); await v.click("text=黄页"); await v.click("button:has-text('发布')"); await saved(v);
+  await v.frameLocator("iframe[title=实时预览]").locator("html[data-skin=paper] strong:has-text('小工具')").waitFor();
+  await v.screenshot({ path: out + "/3b-preview.png" });
   await v.reload(); await g.locator("li").first().waitFor();
   assert.equal((await names())[0], "改过的名字");
   await v.goto(base + "/s/ann-ai"); await v.locator("text=小工具").waitFor(); assert.equal(await shown(), 74);
@@ -79,16 +90,16 @@ try {
 
   // Typing right up to leaving the editor must not lose text.
   await v.goto(base + "/app/#/"); await v.click("text=我的 AI 清单");
-  await v.locator("textarea").first().fill("最后一刻的修改"); await v.click(".brand"); await v.locator("h1:has-text('我的导航')").waitFor(); await v.waitForTimeout(400);
+  await v.click("button:has-text('设置')"); await v.locator("textarea").first().fill("最后一刻的修改"); await v.click(".brand"); await v.locator("h1:has-text('我的导航')").waitFor(); await v.waitForTimeout(400);
   await v.goto(base + "/s/ann-ai"); await v.locator("text=最后一刻的修改").first().waitFor();
-  await v.goto(base + "/app/#/"); await v.click("text=我的 AI 清单"); await v.click("text=申请上广场"); await v.locator("text=等待管理员审核").waitFor();
+  await v.goto(base + "/app/#/"); await v.click("text=我的 AI 清单"); await v.click("button:has-text('设置')"); await v.click("text=申请上广场"); await v.locator("text=等待管理员审核").waitFor();
 
   // Admin: approve the copy, accept the suggestion.
   const w = await open({ colorScheme: "dark" });
   await w.goto(base + "/app/"); await w.fill("[name=name]", "wood"); await w.fill("[name=pass]", "demo-password"); await w.click(".btn.primary");
   await w.click("text=审核"); await w.locator("text=我的 AI 清单").waitFor(); await w.screenshot({ path: out + "/5-admin.png" });
   await w.click("button:has-text('通过') >> nth=0"); await w.locator("text=没有要处理的").waitFor();
-  await w.click(".brand"); await w.click("text=X 上的 AI 信息源"); await w.click("button:has-text('收录')");
+  await w.click(".brand"); await w.click("text=X 上的 AI 信息源"); await w.click("button:has-text('投稿 1')"); await w.click("button:has-text('收录')"); await w.locator("text=还没有人投稿").waitFor(); await w.click("button:has-text('内容')");
   await w.locator(".items strong:has-text('新博主')").waitFor();
 
   // Slow network: text typed before the script arrives still filters.
@@ -96,6 +107,12 @@ try {
   await l.route("**/public.js*", async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.continue(); });
   await l.goto(base + "/s/x-ai", { waitUntil: "commit" }); await l.fill("#q", "宝玉");
   await l.waitForFunction(() => document.querySelectorAll(".cards li:not([hidden])").length === 1);
+
+  // The owner sees the numbers, edits the profile, and it shows up on the public page.
+  await w.click("button:has-text('数据')"); await w.locator(".rank li").first().waitFor(); await w.screenshot({ path: out + "/8-stats.png" });
+  await w.click("text=资料"); await w.fill("[name=bio]", "收集 AI 信息源"); await w.click("text=保存资料"); await w.locator("text=已保存").waitFor();
+  await w.goto(base + "/u/wood"); await w.locator("text=收集 AI 信息源").waitFor(); await w.screenshot({ path: out + "/9-user.png" });
+  await w.goto(base + "/app/#/"); await w.click("text=X 上的 AI 信息源"); await w.locator(".items li").first().waitFor();
 
   // Phones.
   const m = await open({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });

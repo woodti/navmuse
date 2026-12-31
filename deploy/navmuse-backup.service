@@ -1,0 +1,14 @@
+[Unit]
+Description=Daily NavMuse database backup, keeping 14
+[Service]
+Type=oneshot
+User=navmuse
+Group=navmuse
+UMask=0077
+EnvironmentFile=/etc/navmuse/navmuse.env
+ExecStart=/bin/sh -ec 'd=/var/lib/navmuse/backups; mkdir -p $d; f=$d/navmuse-$(date +%%Y%%m%%d-%%H%%M%%S).db; /opt/navmuse/current/navmuse backup $f.tmp; mv $f.tmp $f; ls -1t $d/navmuse-*.db | tail -n +15 | xargs -r rm --; ls -l $f'
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/navmuse
+ProtectHome=yes
+PrivateTmp=yes
