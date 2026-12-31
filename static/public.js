@@ -13,6 +13,7 @@ function filter() {
   none.hidden = shown > 0;
 }
 q.addEventListener("input", filter);
+if (q.value) filter(); // typed before this script loaded, or restored by the browser
 for (const b of chips)
   b.addEventListener("click", () => {
     tag = tag === b.dataset.tag ? "" : b.dataset.tag;

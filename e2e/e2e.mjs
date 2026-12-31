@@ -91,6 +91,12 @@ try {
   await w.click(".brand"); await w.click("text=X 上的 AI 信息源"); await w.click("button:has-text('收录')");
   await w.locator(".items strong:has-text('新博主')").waitFor();
 
+  // Slow network: text typed before the script arrives still filters.
+  const l = await open();
+  await l.route("**/public.js*", async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.continue(); });
+  await l.goto(base + "/s/x-ai", { waitUntil: "commit" }); await l.fill("#q", "宝玉");
+  await l.waitForFunction(() => document.querySelectorAll(".cards li:not([hidden])").length === 1);
+
   // Phones.
   const m = await open({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
   await m.goto(base + "/"); await noOverflow(m, "home"); assert.equal(await m.locator(".sites li").count(), 2);
