@@ -1,0 +1,6 @@
+karpathy sama ylecun AndrewYNg demishassabis geoffreyhinton ilyasut fchollet JeffDean gdb DarioAmodei drfeifei goodfellow_ian hardmaru jeremyphoward
+OpenAI AnthropicAI GoogleDeepMind huggingface MistralAI deepseek_ai Alibaba_Qwen xai AIatMeta claudeai OpenAIDevs cursor_ai perplexity_ai NVIDIAAI
+simonw swyx rasbt lilianweng _philschmid hwchase17 jerryjliu0 omarsar0 goodside skirano mckaywrigley levelsio alexalbert__ bcherny ClementDelangue Thom_Wolf
+_akhaliq arankomatsuzaki rowancheung emollick TheRundownAI AravSrinivas natolambert dair_ai bindureddy DrJimFan
+dotey op7418 vista8 oran_ge Gorden_Sun xiaohu lijigang_com FinanceYF5 AI_Jasonyu imxiaohu tuturetom HiTw93 JefferyTatsuya indigo11 foxshuo WaytoAGI fuxiangPro Yangyixxxx geekbb ruanyf shao__meng
+AlchainHust Khazix0918 lijigang ZHO_ZHO_ZHO dongxi_nlp idoubicc wong2__ berryxia karminski3 Jianlin_S lencx wshuyi howie_serious yan5xu steipete lexfridman GaryMarcus SpaceXAI

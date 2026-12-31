@@ -1,0 +1,32 @@
+# /etc/systemd/system/navmuse.service
+[Unit]
+Description=NavMuse link directories
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=navmuse
+Group=navmuse
+EnvironmentFile=/etc/navmuse/navmuse.env
+ExecStart=/opt/navmuse/current/navmuse serve
+Restart=always
+RestartSec=3
+StateDirectory=navmuse
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

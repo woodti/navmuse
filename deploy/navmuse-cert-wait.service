@@ -1,0 +1,5 @@
+[Unit]
+Description=Get the navmuse TLS certificate once DNS points here
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/navmuse-cert-wait

@@ -1,0 +1,7 @@
+{
+  "name": "navmuse-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node e2e.mjs" },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}

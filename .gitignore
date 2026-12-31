@@ -1,0 +1,12 @@
+/bin/
+/data/
+.env
+*.db
+*.db-shm
+*.db-wal
+web/node_modules/
+web/dist/*
+!web/dist/.keep
+web/*.tsbuildinfo
+e2e/node_modules/
+e2e/out/

@@ -1,0 +1,8 @@
+[Unit]
+Description=Check DNS for nav.wooddata.cn every 5 minutes
+[Timer]
+OnBootSec=2min
+OnActiveSec=10s
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target

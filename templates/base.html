@@ -1,0 +1,15 @@
+{{define "head"}}<!doctype html>
+<html lang="zh-CN" data-theme="{{.Theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+{{if .Desc}}<meta name="description" content="{{.Desc}}">{{end}}
+{{if not .Index}}<meta name="robots" content="noindex">{{end}}
+{{if .URL}}<link rel="canonical" href="{{.URL}}">
+<meta property="og:type" content="website"><meta property="og:url" content="{{.URL}}">
+<meta property="og:title" content="{{.Title}}"><meta property="og:description" content="{{.Desc}}">
+<meta name="twitter:card" content="summary">{{end}}
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+<link rel="stylesheet" href="/static/public.css?v={{.Version}}">
+</head>{{end}}

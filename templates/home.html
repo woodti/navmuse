@@ -1,0 +1,18 @@
+{{template "head" .}}
+<body class="home">
+<header class="top"><a class="brand" href="/"><img src="/static/logo.svg" alt="" width="26" height="26">缪斯导航</a><a class="btn" href="/app/">我的导航</a></header>
+<main>
+<section class="intro">
+<h1>好东西太散，<br>做个导航收好它。</h1>
+<p>网站、X 账号、Telegram 频道，粘贴链接就能排成一个好看的页面，发给任何人。</p>
+<a class="btn primary" href="/app/#/new">做一个导航</a>
+</section>
+<section>
+<h2>大家做的导航</h2>
+{{if .Sites}}<ul class="sites">{{range .Sites}}
+<li><a href="/s/{{.Slug}}"><strong>{{.Title}}</strong><p>{{.Desc}}</p><span>{{.Count}} 条 · {{.Owner}}{{if .Clones}} · 被复制 {{.Clones}} 次{{end}}</span></a></li>{{end}}
+</ul>{{else}}<p class="empty">还没有公开展示的导航。</p>{{end}}
+</section>
+</main>
+<footer class="foot">缪斯导航 NavMuse{{if .Source}}<span><a href="{{.Source}}">源码</a></span>{{end}}</footer>
+</body></html>
