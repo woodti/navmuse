@@ -2,6 +2,8 @@
 
 做一个好看、好分享的导航：网站、X 账号、Telegram 频道，粘贴链接就能排好。可以自己部署，也可以开放注册给别人用。
 
+在线使用：[nav.wooddata.cn](https://nav.wooddata.cn)。没有服务器？用 [Astro 静态模板](https://github.com/woodti/navmuse-astro) 免费部署。
+
 ## 功能
 - 粘贴多行链接批量添加，识别 `@账号`、`t.me/频道` 和网址；网站和 Telegram 自动填标题、简介和图标
 - 分组、标签、拖拽排序、自动保存、实时预览、导入浏览器书签
